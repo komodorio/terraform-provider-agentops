@@ -6,8 +6,8 @@
 #        cd <repo-root> && go install ./...
 #   2. Export credentials — this endpoint requires a USER-bound API key (a PAT);
 #      a service-account token is rejected with 403:
-#        export AGENTOPS_ENDPOINT=https://staging.kaop.komodor.com
-#        export AGENTOPS_API_KEY=<your staging personal API key>
+#        export AGENTOPS_ENDPOINT=https://kaop.komodor.com
+#        export AGENTOPS_API_KEY=<your personal API key>
 #   3. Ensure a credential named ANTHROPIC_API_KEY exists on the account.
 #   4. Run:
 #        terraform plan

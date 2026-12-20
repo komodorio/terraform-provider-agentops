@@ -29,8 +29,7 @@ terraform {
 
 provider "agentops" {
   # endpoint defaults to https://kaop.komodor.com.
-  # Use https://staging.kaop.komodor.com for staging, or your own URL
-  # for a self-hosted deployment.
+  # Set your own URL for a self-hosted deployment.
   # endpoint = "https://kaop.komodor.com"
 
   api_key = var.agentops_api_key
@@ -55,7 +54,7 @@ settings can come from the configuration block or the environment:
 
 ```shell
 export AGENTOPS_API_KEY="…"
-export AGENTOPS_ENDPOINT="https://staging.kaop.komodor.com" # optional
+export AGENTOPS_ENDPOINT="https://kaop.komodor.com" # optional
 ```
 
 ### Resources and data sources
@@ -140,7 +139,7 @@ adds the base URL, Bearer auth, retries, and error handling.
 # Refresh the vendored spec from a local monorepo checkout …
 make sync-spec MONOREPO=../agentops
 # … or from a running endpoint:
-make sync-spec ENDPOINT=https://staging.kaop.komodor.com
+make sync-spec ENDPOINT=https://kaop.komodor.com
 
 # Regenerate the client from the vendored spec:
 make generate

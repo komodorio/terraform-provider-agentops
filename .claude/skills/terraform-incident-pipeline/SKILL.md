@@ -21,7 +21,7 @@ description: Use when running or modifying the AgentOps incident-pipeline Terraf
 - Provider `komodorio/agentops` (pulled by `terraform init`; no version pinned).
 - An **AgentOps API key** as `AGENTOPS_API_KEY` (or `-var api_key=…`). Get one at
   kaop.komodor.com → log in → **Settings → API Key** → create a **PAT** or a **Service Account**
-  token. Target a non-prod control plane with `-var endpoint=https://staging.kaop.komodor.com` or
+  token. Target a self-hosted control plane with `-var endpoint=<its URL>` or
   `AGENTOPS_ENDPOINT`.
 - A `specialist_llm_key` matching the specialists' `model` — `credential_ref` resolves the credential
   **by name**, so the key must match the model's provider. The default `claude-sonnet-5` needs an

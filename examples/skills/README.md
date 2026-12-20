@@ -50,5 +50,5 @@ version, set `pin_version` on `agentops_agent_skill` to that published version
 number (e.g. `pin_version = 1`); the control plane resolves it to a version id,
 surfaced read-only as `pinned_version_id`.
 
-Set `-var endpoint=https://staging.kaop.komodor.com` (or `AGENTOPS_ENDPOINT`)
-to target staging or a self-hosted deployment.
+Set `-var endpoint=https://kaop.komodor.com` (or `AGENTOPS_ENDPOINT`)
+to choose the control plane, for example a self-hosted deployment.

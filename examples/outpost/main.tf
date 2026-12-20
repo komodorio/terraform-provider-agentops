@@ -4,8 +4,8 @@
 #   1. Build the provider locally:
 #        cd <repo-root> && go install ./...
 #   2. Export credentials:
-#        export AGENTOPS_ENDPOINT=https://staging.kaop.komodor.com
-#        export AGENTOPS_API_KEY=<your staging API key>
+#        export AGENTOPS_ENDPOINT=https://kaop.komodor.com
+#        export AGENTOPS_API_KEY=<your API key>
 #   3. Ensure a credential named ANTHROPIC_API_KEY exists on the account.
 #   4. Run:
 #        terraform plan

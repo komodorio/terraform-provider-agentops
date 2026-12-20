@@ -20,5 +20,4 @@ terraform apply
 
 The `selector` is a free-form JSON attribute matcher, and `resource_type` should
 be a type reported by the `agentops_resource_types` data source. Set
-`-var endpoint=https://staging.kaop.komodor.com` (or `AGENTOPS_ENDPOINT`) to
-target staging or a self-hosted deployment.
+`-var endpoint=https://kaop.komodor.com` (or `AGENTOPS_ENDPOINT`) to choose the control plane, for example a self-hosted deployment.

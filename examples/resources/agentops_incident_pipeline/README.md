@@ -66,8 +66,8 @@ terraform init
 terraform apply -var specialist_llm_key="sk-ant-…"   # match the key to the specialists' model
 ```
 
-Target staging or a self-hosted control plane with `-var endpoint=https://staging.kaop.komodor.com`
-(or `AGENTOPS_ENDPOINT`). The provider is `komodorio/agentops`.
+Choose the control plane with `-var endpoint=https://kaop.komodor.com`
+(or `AGENTOPS_ENDPOINT`), for example a self-hosted one. The provider is `komodorio/agentops`.
 
 ## Reuse existing agents (optional)
 

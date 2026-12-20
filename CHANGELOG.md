@@ -9,7 +9,7 @@ BREAKING CHANGES:
 
 NOTES:
 
-* provider: The default `endpoint` is now `https://kaop.komodor.com`, the canonical AgentOps host. `https://agentops.komodor.com` still serves the API, so configurations that set it explicitly keep working. Staging is `https://staging.kaop.komodor.com`.
+* provider: The default `endpoint` is now `https://kaop.komodor.com`, the canonical AgentOps host. `https://agentops.komodor.com` still serves the API, so configurations that set it explicitly keep working.
 
 FEATURES:
 

@@ -26,5 +26,5 @@ terraform apply
 ```
 
 `name_glob` is identity matching; ABAC *label* selectors use other keys — see
-the `rbac-labels` example. Set `-var endpoint=https://staging.kaop.komodor.com`
-(or `AGENTOPS_ENDPOINT`) to target staging or a self-hosted deployment.
+the `rbac-labels` example. Set `-var endpoint=https://kaop.komodor.com`
+(or `AGENTOPS_ENDPOINT`) to choose the control plane, for example a self-hosted deployment.

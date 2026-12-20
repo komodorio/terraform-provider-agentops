@@ -21,8 +21,8 @@ import (
 )
 
 // DefaultEndpoint is the AgentOps production control-plane base URL. Override
-// with the provider `endpoint` attribute or the AGENTOPS_ENDPOINT env var (e.g.
-// https://staging.kaop.komodor.com for staging or a self-hosted URL).
+// with the provider `endpoint` attribute or the AGENTOPS_ENDPOINT env var (e.g. a
+// self-hosted URL).
 const DefaultEndpoint = "https://kaop.komodor.com"
 
 // Client wraps the generated ClientWithResponses. Resources reach the API via the

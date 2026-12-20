@@ -51,8 +51,8 @@ func (p *KomodorAgentOpsProvider) Schema(ctx context.Context, req provider.Schem
 		Attributes: map[string]schema.Attribute{
 			"endpoint": schema.StringAttribute{
 				MarkdownDescription: "AgentOps control-plane base URL. Defaults to `" + client.DefaultEndpoint +
-					"`. May also be set via the `" + envEndpoint + "` environment variable. Use " +
-					"`https://staging.kaop.komodor.com` for staging or your own URL for self-hosted.",
+					"`. May also be set via the `" + envEndpoint + "` environment variable. Set it to " +
+					"your own URL for a self-hosted control plane.",
 				Optional: true,
 			},
 			"api_key": schema.StringAttribute{

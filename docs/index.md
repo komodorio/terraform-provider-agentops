@@ -15,7 +15,7 @@ Manage Komodor AgentOps config-plane resources as code.
 # Configure the AgentOps provider. The API key and endpoint can also be
 # supplied via the AGENTOPS_API_KEY and AGENTOPS_ENDPOINT environment variables.
 provider "agentops" {
-  # endpoint = "https://kaop.komodor.com" # default; use staging/self-hosted as needed
+  # endpoint = "https://kaop.komodor.com" # default; set your own URL for self-hosted
   api_key = var.agentops_api_key
 }
 ```
@@ -26,4 +26,4 @@ provider "agentops" {
 ### Optional
 
 - `api_key` (String, Sensitive) AgentOps API key used as a Bearer token. May also be set via the `AGENTOPS_API_KEY` environment variable.
-- `endpoint` (String) AgentOps control-plane base URL. Defaults to `https://kaop.komodor.com`. May also be set via the `AGENTOPS_ENDPOINT` environment variable. Use `https://staging.kaop.komodor.com` for staging or your own URL for self-hosted.
+- `endpoint` (String) AgentOps control-plane base URL. Defaults to `https://kaop.komodor.com`. May also be set via the `AGENTOPS_ENDPOINT` environment variable. Set it to your own URL for a self-hosted control plane.
