@@ -19,5 +19,5 @@ The `$${env:DOCS_MCP_TOKEN}` / `$${env:ISSUES_MCP_TOKEN}` references in
 `static_headers` are resolved by the gateway at connect time — the literal
 secret is never stored in Terraform state.
 
-Set `-var endpoint=https://staging.agentops.komodor.com` (or `AGENTOPS_ENDPOINT`)
+Set `-var endpoint=https://staging.kaop.komodor.com` (or `AGENTOPS_ENDPOINT`)
 to target staging or a self-hosted deployment.

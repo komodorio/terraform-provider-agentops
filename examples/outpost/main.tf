@@ -4,7 +4,7 @@
 #   1. Build the provider locally:
 #        cd <repo-root> && go install ./...
 #   2. Export credentials:
-#        export AGENTOPS_ENDPOINT=https://staging.agentops.komodor.com
+#        export AGENTOPS_ENDPOINT=https://staging.kaop.komodor.com
 #        export AGENTOPS_API_KEY=<your staging API key>
 #   3. Ensure a credential named ANTHROPIC_API_KEY exists on the account.
 #   4. Run:

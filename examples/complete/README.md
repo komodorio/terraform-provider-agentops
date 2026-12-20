@@ -13,5 +13,5 @@ terraform apply \
   -var openai_api_key="sk-…"
 ```
 
-Set `-var endpoint=https://staging.agentops.komodor.com` (or `AGENTOPS_ENDPOINT`)
+Set `-var endpoint=https://staging.kaop.komodor.com` (or `AGENTOPS_ENDPOINT`)
 to target staging or a self-hosted deployment.

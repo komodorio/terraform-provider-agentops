@@ -4,7 +4,7 @@
 [![Latest Release](https://img.shields.io/github/v/release/komodorio/terraform-provider-agentops?label=release&logo=github)](https://github.com/komodorio/terraform-provider-agentops/releases/latest)
 [![Tests](https://github.com/komodorio/terraform-provider-agentops/actions/workflows/test.yml/badge.svg)](https://github.com/komodorio/terraform-provider-agentops/actions/workflows/test.yml)
 
-Manage [Komodor AgentOps](https://agentops.komodor.com) config-plane resources as
+Manage [Komodor AgentOps](https://kaop.komodor.com) config-plane resources as
 code. The provider talks to the AgentOps control-plane API and is built on the
 [Terraform Plugin Framework](https://github.com/hashicorp/terraform-plugin-framework).
 
@@ -28,10 +28,10 @@ terraform {
 }
 
 provider "agentops" {
-  # endpoint defaults to https://agentops.komodor.com.
-  # Use https://staging.agentops.komodor.com for staging, or your own URL
+  # endpoint defaults to https://kaop.komodor.com.
+  # Use https://staging.kaop.komodor.com for staging, or your own URL
   # for a self-hosted deployment.
-  # endpoint = "https://agentops.komodor.com"
+  # endpoint = "https://kaop.komodor.com"
 
   api_key = var.agentops_api_key
 }
@@ -51,11 +51,11 @@ settings can come from the configuration block or the environment:
 | Setting  | Argument   | Environment variable | Default                        |
 | -------- | ---------- | -------------------- | ------------------------------ |
 | API key  | `api_key`  | `AGENTOPS_API_KEY`   | — (required)                   |
-| Endpoint | `endpoint` | `AGENTOPS_ENDPOINT`  | `https://agentops.komodor.com` |
+| Endpoint | `endpoint` | `AGENTOPS_ENDPOINT`  | `https://kaop.komodor.com` |
 
 ```shell
 export AGENTOPS_API_KEY="…"
-export AGENTOPS_ENDPOINT="https://staging.agentops.komodor.com" # optional
+export AGENTOPS_ENDPOINT="https://staging.kaop.komodor.com" # optional
 ```
 
 ### Resources and data sources
@@ -140,7 +140,7 @@ adds the base URL, Bearer auth, retries, and error handling.
 # Refresh the vendored spec from a local monorepo checkout …
 make sync-spec MONOREPO=../agentops
 # … or from a running endpoint:
-make sync-spec ENDPOINT=https://staging.agentops.komodor.com
+make sync-spec ENDPOINT=https://staging.kaop.komodor.com
 
 # Regenerate the client from the vendored spec:
 make generate
