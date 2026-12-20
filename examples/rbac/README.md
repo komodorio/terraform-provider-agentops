@@ -16,5 +16,5 @@ terraform apply \
   -var member_email="on-call@example.com"
 ```
 
-Set `-var endpoint=https://staging.agentops.komodor.com` (or `AGENTOPS_ENDPOINT`)
-to target staging or a self-hosted deployment.
+Set `-var endpoint=https://kaop.komodor.com` (or `AGENTOPS_ENDPOINT`)
+to choose the control plane, for example a self-hosted deployment.

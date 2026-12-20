@@ -13,7 +13,7 @@ terraform {
 }
 
 provider "agentops" {
-  endpoint = var.endpoint # optional; defaults to https://agentops.komodor.com
+  endpoint = var.endpoint # optional; defaults to https://kaop.komodor.com
   api_key  = var.api_key
 }
 

@@ -50,7 +50,7 @@ Re-firing the same alert updates the existing incident instead of starting a new
 
 ## Prerequisites
 
-- **An AgentOps API key.** Go to [agentops.komodor.com](https://agentops.komodor.com) → log in →
+- **An AgentOps API key.** Go to [kaop.komodor.com](https://kaop.komodor.com) → log in →
   **Settings → API Key**, and create either a **Personal Access Token (PAT)** or a **Service Account**
   token. Export it as `AGENTOPS_API_KEY` (or pass `-var api_key=…`).
 - **An LLM key for the specialists** (`specialist_llm_key`) matching their `model` — the default
@@ -66,13 +66,13 @@ terraform init
 terraform apply -var specialist_llm_key="sk-ant-…"   # match the key to the specialists' model
 ```
 
-Target staging or a self-hosted control plane with `-var endpoint=https://staging.agentops.komodor.com`
-(or `AGENTOPS_ENDPOINT`). The provider is `komodorio/agentops`.
+Choose the control plane with `-var endpoint=https://kaop.komodor.com`
+(or `AGENTOPS_ENDPOINT`), for example a self-hosted one. The provider is `komodorio/agentops`.
 
 ## Reuse existing agents (optional)
 
 Instead of letting Terraform create the specialists (and their LLM credential), you can bind agents
-you already run. Find their IDs in the AgentOps UI: [agentops.komodor.com](https://agentops.komodor.com)
+you already run. Find their IDs in the AgentOps UI: [kaop.komodor.com](https://kaop.komodor.com)
 → **Agents** (the Fleet list) → open an agent → copy its ID from the detail page. Then drop the
 `agentops_credential` + `agentops_hosted_agent` resources and reference the IDs directly:
 

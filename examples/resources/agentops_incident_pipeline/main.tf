@@ -10,12 +10,12 @@ terraform {
 }
 
 provider "agentops" {
-  endpoint = var.endpoint # optional; defaults to https://agentops.komodor.com
+  endpoint = var.endpoint # optional; defaults to https://kaop.komodor.com
   api_key  = var.api_key
 }
 
 variable "api_key" {
-  description = "AgentOps API key (a PAT or Service Account token). Create one at agentops.komodor.com → Settings → API Key. Prefer the AGENTOPS_API_KEY environment variable."
+  description = "AgentOps API key (a PAT or Service Account token). Create one at kaop.komodor.com → Settings → API Key. Prefer the AGENTOPS_API_KEY environment variable."
   type        = string
   sensitive   = true
   default     = null
