@@ -6,6 +6,7 @@ package client
 import (
 	"context"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -117,5 +118,35 @@ func TestPostSendsAuthAndSurfacesErrors(t *testing.T) {
 	}
 	if IsNotFound(err) {
 		t.Error("IsNotFound(409) = true, want false")
+	}
+}
+
+func TestJSONRoundTripsAndSurfacesErrors(t *testing.T) {
+	status := http.StatusOK
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer secret-key" || r.Header.Get("Content-Type") != "application/json" {
+			t.Errorf("headers = %v", r.Header)
+		}
+		w.WriteHeader(status)
+		_, _ = io.Copy(w, r.Body)
+	}))
+	defer srv.Close()
+
+	c, err := New(srv.URL, "secret-key", "1.2.3")
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+
+	in, out := map[string]bool{"granted": true}, map[string]bool{}
+	if err := c.JSON(context.Background(), http.MethodPut, "/api/v1/x", in, &out); err != nil {
+		t.Fatalf("JSON: %v", err)
+	}
+	if !out["granted"] {
+		t.Errorf("out = %v, want the echoed body", out)
+	}
+
+	status = http.StatusConflict
+	if err := c.JSON(context.Background(), http.MethodPut, "/api/v1/x", in, &out); !IsConflict(err) {
+		t.Errorf("IsConflict(%v) = false, want true", err)
 	}
 }

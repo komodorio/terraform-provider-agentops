@@ -134,6 +134,7 @@ func (p *KomodorAgentOpsProvider) Resources(ctx context.Context) []func() resour
 		NewWorkerCatalogDeploymentResource,
 		NewSelfHostedCatalogDeploymentResource,
 		NewOutpostResource,
+		NewManagementClusterResource,
 		NewSkillResource,
 		NewAgentSkillResource,
 	}

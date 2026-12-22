@@ -87,6 +87,7 @@ export AGENTOPS_ENDPOINT="https://kaop.komodor.com" # optional
 | Resource    | `agentops_worker_catalog_deployment` | Deploys a curated worker from the worker catalog |
 | Resource    | `agentops_skill`                  | Authored skill in the Skills Registry (versioned) |
 | Resource    | `agentops_agent_skill`            | Attaches an authored skill to an agent            |
+| Resource    | `agentops_management_cluster`     | Cluster where koperator deploys and scales agents |
 | Data source | `agentops_integration_catalog`    | Integration providers available to the account    |
 | Data source | `agentops_capabilities`           | Authorization capabilities                        |
 | Data source | `agentops_resource_types`         | Authorization resource types                      |
