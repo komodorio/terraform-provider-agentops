@@ -8,7 +8,9 @@
 package client
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -26,7 +28,7 @@ import (
 const DefaultEndpoint = "https://kaop.komodor.com"
 
 // Client wraps the generated ClientWithResponses. Resources reach the API via the
-// embedded Gen. Post exists for the few routes the vendored spec does not carry
+// embedded Gen. Post and JSON exist for the few routes the vendored spec does not carry
 // yet, so a resource still never builds its own HTTP client.
 type Client struct {
 	Gen *gen.ClientWithResponses
@@ -35,6 +37,8 @@ type Client struct {
 	apiKey     string
 	userAgent  string
 	httpClient *http.Client
+	// onceClient shares httpClient's connections but never retries.
+	onceClient *http.Client
 }
 
 // New builds a Client pointed at endpoint, authenticating every request with the
@@ -53,6 +57,7 @@ func New(endpoint, apiKey, userAgent string) (*Client, error) {
 		apiKey:     apiKey,
 		userAgent:  userAgent,
 		httpClient: retry.StandardClient(),
+		onceClient: retry.HTTPClient,
 	}
 	gc, err := gen.NewClientWithResponses(
 		endpoint,
@@ -97,6 +102,41 @@ func (c *Client) Post(ctx context.Context, path string) error {
 		return err
 	}
 	return Check(resp, body)
+}
+
+// JSON sends in (when non-nil) as the JSON body of a request to path and decodes
+// the response into out (when non-nil). Like Post, it is only for routes the
+// vendored OpenAPI spec has not caught up with.
+//
+// Unlike Post, it sends a POST only once. A failed POST may still have taken
+// effect, and repeating one that creates something or rotates a key does harm.
+func (c *Client) JSON(ctx context.Context, method, path string, in, out any) error {
+	var reqBody io.Reader
+	if in != nil {
+		b, err := json.Marshal(in)
+		if err != nil {
+			return err
+		}
+		reqBody = bytes.NewReader(b)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, c.endpoint+path, reqBody)
+	if err != nil {
+		return err
+	}
+	c.setHeaders(req)
+	if in != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+
+	httpClient := c.httpClient
+	if method == http.MethodPost {
+		httpClient = c.onceClient
+	}
+	body, err := Do(httpClient.Do(req))
+	if err != nil || out == nil {
+		return err
+	}
+	return json.Unmarshal(body, out)
 }
 
 // Do turns one raw generated call — c.Gen.<Op>(...), not <Op>WithResponse — into

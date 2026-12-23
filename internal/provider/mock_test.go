@@ -61,6 +61,10 @@ type mockServer struct {
 	chanRoutes  map[string]map[string]map[string]any // channel_id -> route_id -> route
 	hostedAgs   map[string]map[string]any            // "customer/agent_id" -> hosted agent
 	outposts    map[string]map[string]any            // outposts
+	mgmtCls     map[string]map[string]any            // management clusters (agent deploy targets)
+	// mgmtClsDisabled makes every deploy-target route answer the 404 an account
+	// without management clusters gets.
+	mgmtClsDisabled bool
 	// serverCreds are the credential bindings, keyed by server id. Deliberately not
 	// on the server record: the real GET /servers/{id} does not echo a binding, and
 	// that is the whole reason the resource has to drive it off the plan.
@@ -189,6 +193,11 @@ var (
 	agentMcpGroupRe = regexp.MustCompile(`^/api/v1/agents/([^/]+)/mcp-group$`)
 	agentDraftRe    = regexp.MustCompile(`^/api/v1/agents/([^/]+)/draft$`)
 
+	mgmtClusterIDRe     = regexp.MustCompile(`^/api/v1/agent-deploy-targets/([^/]+)$`)
+	mgmtClusterCredRe   = regexp.MustCompile(`^/api/v1/agent-deploy-targets/([^/]+)/credential$`)
+	clusterInstallIDRe  = regexp.MustCompile(`^/api/v1/iac-cluster-installs/([^/]+)$`)
+	clusterInstallModRe = regexp.MustCompile(`^/api/v1/iac-cluster-installs/([^/]+)/modules/([^/]+)$`)
+
 	outpostIDRe      = regexp.MustCompile(`^/api/v1/outposts/([^/]+)$`)
 	outpostInstallRe = regexp.MustCompile(`^/api/v1/outposts/([^/]+)/install$`)
 	serverOutpostRe  = regexp.MustCompile(`^/api/v1/gateway/admin/servers/([^/]+)/outpost$`)
@@ -231,6 +240,7 @@ func newMockServer(t *testing.T) *mockServer {
 		chanRoutes:     map[string]map[string]map[string]any{},
 		hostedAgs:      map[string]map[string]any{},
 		outposts:       map[string]map[string]any{},
+		mgmtCls:        map[string]map[string]any{},
 		serverCreds:    map[string]map[string]string{},
 		slackRoutes:    map[string]map[string]map[string]any{},
 		revokedTokens:  map[string]bool{},
@@ -370,6 +380,21 @@ func (m *mockServer) handle(w http.ResponseWriter, r *http.Request) {
 	case channelIDRe.MatchString(r.URL.Path):
 		m.channelByID(w, r, channelIDRe.FindStringSubmatch(r.URL.Path)[1])
 
+	case strings.HasPrefix(r.URL.Path, "/api/v1/agent-deploy-targets") && m.mgmtClsDisabled:
+		writeJSON(w, http.StatusNotFound, map[string]any{"detail": "management clusters are not enabled for this account"})
+	case r.URL.Path == "/api/v1/agent-deploy-targets" && r.Method == http.MethodPost:
+		m.createManagementCluster(w, r)
+	case mgmtClusterIDRe.MatchString(r.URL.Path):
+		m.managementClusterByID(w, r, mgmtClusterIDRe.FindStringSubmatch(r.URL.Path)[1])
+	case mgmtClusterCredRe.MatchString(r.URL.Path) && r.Method == http.MethodPost:
+		id := mgmtClusterCredRe.FindStringSubmatch(r.URL.Path)[1]
+		key := m.nextID("rotated")
+		writeJSON(w, http.StatusOK, map[string]any{"credential": key, "hint": "..." + id, "update_command": "kubectl"})
+	case clusterInstallIDRe.MatchString(r.URL.Path) && r.Method == http.MethodPatch:
+		m.patchClusterInstall(w, r, clusterInstallIDRe.FindStringSubmatch(r.URL.Path)[1])
+	case clusterInstallModRe.MatchString(r.URL.Path) && r.Method == http.MethodPut:
+		mm := clusterInstallModRe.FindStringSubmatch(r.URL.Path)
+		m.setClusterInstallModule(w, r, mm[1], mm[2])
 	case r.URL.Path == "/api/v1/outposts" && r.Method == http.MethodPost:
 		m.createOutpost(w, r)
 	case r.URL.Path == "/api/v1/outposts" && r.Method == http.MethodGet:
@@ -1435,6 +1460,91 @@ func (m *mockServer) channelRouteByID(w http.ResponseWriter, r *http.Request, ch
 	default:
 		writeJSON(w, http.StatusMethodNotAllowed, map[string]any{})
 	}
+}
+
+// createManagementCluster answers the way POST /agent-deploy-targets does.
+func (m *mockServer) createManagementCluster(w http.ResponseWriter, r *http.Request) {
+	body := decode(r)
+	id := m.nextID("ci")
+	modules := []any{map[string]any{"name": "autoscaling", "granted": true}}
+	if body["modules"] != "autoscaling_only" {
+		modules = append(modules, map[string]any{"name": "workloads", "granted": true})
+	}
+	if body["config_module"] == true {
+		modules = append(modules, map[string]any{"name": "config", "granted": true})
+	}
+	rec := map[string]any{
+		"deploy_target_id":  id,
+		"name":              body["name"],
+		"description":       body["description"],
+		"labels":            valueOr(body["labels"], map[string]any{}),
+		"namespace_mode":    body["namespace_mode"],
+		"namespaces":        valueOr(body["namespaces"], []any{}),
+		"denied_namespaces": valueOr(body["denied_namespaces"], []any{}),
+		"modules":           modules,
+		"status":            "active",
+		"agent_count":       0,
+		"created_at":        mockTS,
+		"updated_at":        mockTS,
+	}
+	m.mgmtCls[id] = rec
+	writeJSON(w, http.StatusCreated, map[string]any{
+		"deploy_target":   rec,
+		"credential":      map[string]any{"credential": "key_" + id + "_secret", "hint": "key_..."},
+		"install_command": "helm upgrade --install",
+	})
+}
+
+func (m *mockServer) managementClusterByID(w http.ResponseWriter, r *http.Request, id string) {
+	rec, ok := m.mgmtCls[id]
+	if !ok {
+		writeJSON(w, http.StatusNotFound, map[string]any{"detail": "management cluster not found"})
+		return
+	}
+	switch r.Method {
+	case http.MethodGet:
+		writeJSON(w, http.StatusOK, rec)
+	case http.MethodDelete:
+		if rec["agent_count"] != 0 {
+			writeJSON(w, http.StatusConflict, map[string]any{"detail": "1 agent(s) are deployed to this management cluster."})
+			return
+		}
+		delete(m.mgmtCls, id)
+		w.WriteHeader(http.StatusNoContent)
+	default:
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]any{})
+	}
+}
+
+// patchClusterInstall updates the install behind a management cluster. Only the
+// description shows on the management cluster; its name is stored separately.
+func (m *mockServer) patchClusterInstall(w http.ResponseWriter, r *http.Request, id string) {
+	rec, ok := m.mgmtCls[id]
+	if !ok {
+		writeJSON(w, http.StatusNotFound, map[string]any{"detail": "cluster install not found"})
+		return
+	}
+	if v, ok := decode(r)["description"]; ok {
+		rec["description"] = v
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"install_id": id, "name": rec["name"], "status": rec["status"], "created_at": mockTS, "updated_at": mockTS})
+}
+
+func (m *mockServer) setClusterInstallModule(w http.ResponseWriter, r *http.Request, id, module string) {
+	rec, ok := m.mgmtCls[id]
+	if !ok {
+		writeJSON(w, http.StatusNotFound, map[string]any{"detail": "cluster install not found"})
+		return
+	}
+	kept := []any{}
+	modules, _ := rec["modules"].([]any)
+	for _, v := range modules {
+		if entry, _ := v.(map[string]any); entry["name"] != module {
+			kept = append(kept, v)
+		}
+	}
+	rec["modules"] = append(kept, map[string]any{"name": module, "granted": decode(r)["granted"]})
+	writeJSON(w, http.StatusOK, map[string]any{"install_id": id})
 }
 
 // createOutpost answers with the outpost, its one-time credential and the install
