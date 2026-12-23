@@ -37,6 +37,8 @@ type Client struct {
 	apiKey     string
 	userAgent  string
 	httpClient *http.Client
+	// onceClient shares httpClient's connections but never retries.
+	onceClient *http.Client
 }
 
 // New builds a Client pointed at endpoint, authenticating every request with the
@@ -55,6 +57,7 @@ func New(endpoint, apiKey, userAgent string) (*Client, error) {
 		apiKey:     apiKey,
 		userAgent:  userAgent,
 		httpClient: retry.StandardClient(),
+		onceClient: retry.HTTPClient,
 	}
 	gc, err := gen.NewClientWithResponses(
 		endpoint,
@@ -104,6 +107,9 @@ func (c *Client) Post(ctx context.Context, path string) error {
 // JSON sends in (when non-nil) as the JSON body of a request to path and decodes
 // the response into out (when non-nil). Like Post, it is only for routes the
 // vendored OpenAPI spec has not caught up with.
+//
+// Unlike Post, it sends a POST only once. A failed POST may still have taken
+// effect, and repeating one that creates something or rotates a key does harm.
 func (c *Client) JSON(ctx context.Context, method, path string, in, out any) error {
 	var reqBody io.Reader
 	if in != nil {
@@ -122,7 +128,11 @@ func (c *Client) JSON(ctx context.Context, method, path string, in, out any) err
 		req.Header.Set("Content-Type", "application/json")
 	}
 
-	body, err := Do(c.httpClient.Do(req))
+	httpClient := c.httpClient
+	if method == http.MethodPost {
+		httpClient = c.onceClient
+	}
+	body, err := Do(httpClient.Do(req))
 	if err != nil || out == nil {
 		return err
 	}
